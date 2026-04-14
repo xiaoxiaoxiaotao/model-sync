@@ -1,0 +1,21 @@
+# 模型同步工具依赖
+
+# CLI框架
+click>=8.1.0
+
+# 配置文件解析
+tomli>=2.0.0;python_version<'3.11'
+tomli-w>=0.4.0
+
+# S3上传支持
+boto3>=1.28.0
+
+# HuggingFace下载
+huggingface_hub>=0.19.0
+
+# ModelScope下载
+modelscope>=1.10.0
+
+# HTTP下载
+requests>=2.28.0
+tqdm>=4.65.0

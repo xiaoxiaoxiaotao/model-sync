@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-sync"
+version = "1.0.0"
+description = "模型/数据集同步工具 - 支持HuggingFace、ModelScope、URL下载并上传到S3"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "click>=8.1.0",
+    "tomli>=2.0.0;python_version<'3.11'",
+    "tomli-w>=0.4.0",
+    "boto3>=1.28.0",
+    "huggingface_hub>=0.19.0",
+    "modelscope>=1.10.0",
+    "requests>=2.28.0",
+    "tqdm>=4.65.0",
+]
+
+[project.scripts]
+model-sync = "model_sync:cli"
+
+[tool.setuptools]
+py-modules = ["model_sync"]
