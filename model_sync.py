@@ -257,33 +257,26 @@ def stream_download_upload_modelscope(
     
     logger.info(f"正在从ModelScope获取模型信息: {model_id}")
     
-    # 获取模型信息和文件列表
+    # 获取模型文件列表
     api = HubApi()
-    model_info = api.get_model(model_id)
     
-    # 从ModelInfos中获取safetensor文件列表
-    files = []
-    if 'ModelInfos' in model_info and 'safetensor' in model_info['ModelInfos']:
-        safetensor_info = model_info['ModelInfos']['safetensor']
-        if 'files' in safetensor_info:
-            files = [f['name'] for f in safetensor_info['files']]
+    # 使用 get_model_files 获取完整文件列表
+    try:
+        model_files = api.get_model_files(model_id)
+        files = [f.get('Name', f.get('name', '')) for f in model_files]
+    except Exception as e:
+        logger.warning(f"获取文件列表失败: {e}，尝试备用方法")
+        files = []
     
-    # 添加常见的配置文件
-    common_files = [
-        'config.json', 'tokenizer.json', 'tokenizer_config.json',
-        'vocab.json', 'merges.txt', 'special_tokens_map.json',
-        'generation_config.json', 'model.safetensors.index.json',
-        'README.md', 'LICENSE', 'configuration.json'
-    ]
-    
-    # 检查这些文件是否存在
-    for cf in common_files:
-        if cf not in files:
+    # 检查常见的隐藏文件（API可能不返回以.开头的文件）
+    hidden_files = ['.gitattributes']
+    for hf in hidden_files:
+        if hf not in files:
             try:
-                file_url = f"https://modelscope.cn/models/{model_id}/resolve/master/{cf}"
+                file_url = f"https://modelscope.cn/models/{model_id}/resolve/master/{hf}"
                 resp = requests.head(file_url, timeout=5)
                 if resp.status_code == 200:
-                    files.append(cf)
+                    files.append(hf)
             except:
                 pass
     
